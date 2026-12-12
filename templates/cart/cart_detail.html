@@ -1,0 +1,318 @@
+
+{% extends "base.html" %}
+
+{% block title %}Shopping Bag | Zyara Boutique{% endblock %}
+
+{% block content %}
+
+<section class="zyara-cart-page">
+
+    <div class="cart-heading">
+        <span>YOUR SELECTION</span>
+        <h1>Shopping Bag</h1>
+        <p>Beautiful choices deserve beautiful moments.</p>
+    </div>
+
+    {% if items %}
+
+    <div class="luxury-cart-layout">
+
+        <div class="luxury-cart-products">
+
+            <div class="cart-table-heading">
+                <span>PRODUCT DETAILS</span>
+                <span>QUANTITY</span>
+                <span>TOTAL</span>
+            </div>
+
+            {% for item in items %}
+
+            <div class="luxury-cart-item">
+
+                <div class="luxury-cart-product">
+
+                    {% if item.product.image %}
+                    <img src="{{ item.product.image.url }}"
+                         alt="{{ item.product.name }}">
+                    {% else %}
+                    <div class="cart-image-placeholder">ZYARA</div>
+                    {% endif %}
+
+                    <div class="luxury-product-details">
+
+                        <h3>{{ item.product.name }}</h3>
+
+                        {% if item.selected_size %}
+                        <p>Size: {{ item.selected_size }}</p>
+                        {% endif %}
+
+                        {% if item.product.fabric %}
+                        <p>Fabric: {{ item.product.fabric }}</p>
+                        {% endif %}
+
+                        {% if item.product.color %}
+                        <p>Colour: {{ item.product.color }}</p>
+                        {% endif %}
+
+                        <p class="cart-unit-price">
+                            ₹{{ item.item_price }}
+                        </p>
+
+                        <form method="POST"
+                              action="{% url 'cart:remove' item.id %}">
+                            {% csrf_token %}
+                            <button class="luxury-remove-button"
+                                    type="submit">
+                                Remove
+                            </button>
+                        </form>
+
+                    </div>
+
+                </div>
+
+                <form class="luxury-quantity-form"
+                      method="POST"
+                      action="{% url 'cart:update' item.id %}">
+                    {% csrf_token %}
+
+                    <input type="number"
+                           name="quantity"
+                           value="{{ item.quantity }}"
+                           min="1"
+                           max="{{ item.product.stock }}"
+                           aria-label="Quantity">
+
+                    <button type="submit">Update</button>
+                </form>
+
+                <div class="luxury-item-total">
+                    ₹{{ item.total_price }}
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+            <a href="/catalog/" class="continue-shopping">
+                ← Continue Shopping
+            </a>
+
+        </div>
+
+        <aside class="luxury-order-summary">
+
+            <span class="summary-label">YOUR ORDER</span>
+
+            <h2>Order Summary</h2>
+
+            <div class="summary-line">
+                <span>Subtotal</span>
+                <span>₹{{ subtotal }}</span>
+            </div>
+
+            <div class="summary-line">
+                <span>Delivery</span>
+                <span>Calculated at checkout</span>
+            </div>
+
+            <div class="summary-divider"></div>
+
+            <div class="summary-total">
+                <span>Total</span>
+                <strong>₹{{ subtotal }}</strong>
+            </div>
+
+            {% if user.is_authenticated %}
+
+                <a href="{% url 'orders:checkout' %}"
+                   class="luxury-checkout-button">
+                    PROCEED TO CHECKOUT →
+                </a>
+
+            {% else %}
+
+                <button type="button"
+                        class="luxury-checkout-button"
+                        id="openAuthPopup">
+                    PROCEED TO CHECKOUT →
+                </button>
+
+            {% endif %}
+
+            <p class="secure-checkout">
+                Secure shopping experience
+            </p>
+
+        </aside>
+
+    </div>
+
+    {% else %}
+
+    <div class="luxury-empty-cart">
+        <div class="empty-cart-icon">♡</div>
+        <span>YOUR BAG IS WAITING</span>
+        <h2>A little elegance is missing.</h2>
+        <p>Discover something beautiful from our latest collection.</p>
+
+        <a href="/catalog/">EXPLORE COLLECTION</a>
+    </div>
+
+    {% endif %}
+
+</section>
+
+
+{% if not user.is_authenticated %}
+
+<div class="zyara-auth-overlay" id="zyaraAuthPopup">
+
+    <div class="zyara-auth-popup">
+
+        <button type="button"
+                class="zyara-auth-close"
+                id="closeAuthPopup">
+            &times;
+        </button>
+
+        <span>WELCOME TO ZYARA</span>
+
+        <h2>One More Step to Elegance</h2>
+
+        <p>
+            Please login or create an account
+            to continue with your purchase.
+        </p>
+
+        <a href="{% url 'accounts:login' %}?next={% url 'orders:checkout' %}"
+           class="zyara-auth-login">
+            LOGIN
+        </a>
+
+        <a href="{% url 'accounts:register' %}?next={% url 'orders:checkout' %}"
+           class="zyara-auth-register">
+            CREATE AN ACCOUNT
+        </a>
+
+    </div>
+
+</div>
+
+<style>
+.zyara-auth-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    z-index: 99999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.zyara-auth-overlay.active {
+    display: flex;
+}
+
+.zyara-auth-popup {
+    position: relative;
+    background: #fff;
+    width: 100%;
+    max-width: 430px;
+    padding: 45px 30px;
+    text-align: center;
+    border-radius: 8px;
+}
+
+.zyara-auth-popup > span {
+    color: #a47b50;
+    font-size: 12px;
+    letter-spacing: 3px;
+}
+
+.zyara-auth-popup h2 {
+    margin: 18px 0 12px;
+    color: #29211d;
+}
+
+.zyara-auth-popup p {
+    color: #777;
+    line-height: 1.7;
+    margin-bottom: 25px;
+}
+
+.zyara-auth-close {
+    position: absolute;
+    top: 10px;
+    right: 17px;
+    border: none;
+    background: none;
+    font-size: 30px;
+    cursor: pointer;
+}
+
+.zyara-auth-login,
+.zyara-auth-register {
+    display: block;
+    padding: 14px;
+    margin-top: 12px;
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+.zyara-auth-login {
+    background: #29211d;
+    color: white;
+}
+
+.zyara-auth-register {
+    border: 1px solid #29211d;
+    color: #29211d;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const popup = document.getElementById("zyaraAuthPopup");
+    const openButton = document.getElementById("openAuthPopup");
+    const closeButton = document.getElementById("closeAuthPopup");
+
+    if (!popup) return;
+
+    function openPopup() {
+        popup.classList.add("active");
+    }
+
+    function closePopup() {
+        popup.classList.remove("active");
+    }
+
+    if (openButton) {
+        openButton.addEventListener("click", openPopup);
+    }
+
+    if (closeButton) {
+        closeButton.addEventListener("click", closePopup);
+    }
+
+    popup.addEventListener("click", function (event) {
+        if (event.target === popup) {
+            closePopup();
+        }
+    });
+
+    const params = new URLSearchParams(window.location.search);
+
+    if (params.get("show_auth") === "1") {
+        openPopup();
+    }
+
+});
+</script>
+
+{% endif %}
+
+{% endblock %}

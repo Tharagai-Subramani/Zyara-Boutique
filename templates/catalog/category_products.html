@@ -1,0 +1,286 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="products-section">
+
+    <!-- CATEGORY HEADING -->
+    <div class="zyara-section-heading">
+        <h1>{{ category.name }} Collection</h1>
+
+        <p class="category-description">
+            {{ category.description }}
+        </p>
+    </div>
+
+    <!-- SUBCATEGORY NAVIGATION -->
+    {% if subcategories %}
+
+    <div class="subcategory-section">
+
+        <h2>Explore {{ category.name }}</h2>
+
+        <div class="subcategory-grid">
+
+            {% for subcategory in subcategories %}
+
+            <a href="{% url 'category_products' subcategory.slug %}"
+               class="subcategory-card">
+
+                <span>{{ subcategory.name }}</span>
+                <span class="subcategory-arrow">→</span>
+
+            </a>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+    <h2 class="collection-heading">
+        Our Products
+    </h2>
+
+    <!-- SEARCH AND FILTERS -->
+    <form method="GET" class="zyara-filter-panel">
+
+        <div class="zyara-search-box">
+
+            <input
+                type="text"
+                name="q"
+                placeholder="Search in this collection..."
+                value="{{ search_query }}"
+            >
+
+            <button type="submit">Search</button>
+
+        </div>
+
+        <div class="zyara-filter-grid">
+
+            <div class="zyara-filter-field">
+                <label>Fabric</label>
+
+                <select name="fabric">
+                    <option value="">All Fabrics</option>
+
+                    {% for fabric in fabric_options %}
+                        {% if fabric %}
+                            <option value="{{ fabric }}"
+                                {% if selected_fabric == fabric %}selected{% endif %}>
+                                {{ fabric }}
+                            </option>
+                        {% endif %}
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="zyara-filter-field">
+                <label>Color</label>
+
+                <select name="color">
+                    <option value="">All Colors</option>
+
+                    {% for color in color_options %}
+                        {% if color %}
+                            <option value="{{ color }}"
+                                {% if selected_color == color %}selected{% endif %}>
+                                {{ color }}
+                            </option>
+                        {% endif %}
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="zyara-filter-field">
+                <label>Minimum Price</label>
+
+                <input
+                    type="number"
+                    name="min_price"
+                    placeholder="Min ₹"
+                    min="0"
+                    value="{{ min_price }}"
+                >
+            </div>
+
+            <div class="zyara-filter-field">
+                <label>Maximum Price</label>
+
+                <input
+                    type="number"
+                    name="max_price"
+                    placeholder="Max ₹"
+                    min="0"
+                    value="{{ max_price }}"
+                >
+            </div>
+
+            <div class="zyara-filter-field">
+                <label>Sort By</label>
+
+                <select name="sort">
+
+                    <option value="">Default</option>
+
+                    <option value="low"
+                        {% if sort == "low" %}selected{% endif %}>
+                        Price: Low to High
+                    </option>
+
+                    <option value="high"
+                        {% if sort == "high" %}selected{% endif %}>
+                        Price: High to Low
+                    </option>
+
+                </select>
+            </div>
+
+        </div>
+
+        <div class="zyara-filter-actions">
+
+            <button type="submit" class="zyara-apply-filter">
+                Apply Filters
+            </button>
+
+            <a href="{{ request.path }}" class="zyara-clear-filter">
+                Clear All
+            </a>
+
+        </div>
+
+    </form>
+
+    <!-- PRODUCT GRID -->
+    <div class="product-grid">
+
+        {% for product in products %}
+
+        <div class="product-card">
+
+            <div class="zyara-product-image">
+
+                <a href="{% url 'product_detail' product.id %}">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    {% else %}
+                        <div class="zyara-no-image">
+                            Image Coming Soon
+                        </div>
+                    {% endif %}
+                </a>
+
+                {% if product.discount_price %}
+                    {% widthratio product.discount_price product.price 100 as offer_percent %}
+
+                    <span class="zyara-discount-badge">
+                        {{ offer_percent|add:"-100"|cut:"-" }}% OFF
+                    </span>
+                {% endif %}
+
+                <!-- WISHLIST -->
+                <form method="POST"
+                      action="{% url 'wishlist:add' product.id %}"
+                      class="wishlist-form">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                        class="zyara-wishlist-icon {% if product.id in wishlist_product_ids %}wishlist-active{% endif %}"
+                        aria-label="Add to Wishlist"
+                        title="Add to Wishlist">
+
+                        {% if product.id in wishlist_product_ids %}
+                            ♥
+                        {% else %}
+                            ♡
+                        {% endif %}
+
+                    </button>
+
+                </form>
+
+            </div>
+
+            <div class="zyara-product-info">
+
+                <h3>
+                    <a href="{% url 'product_detail' product.id %}"
+                       style="color:inherit; text-decoration:none;">
+                        {{ product.name }}
+                    </a>
+                </h3>
+
+                <p class="zyara-product-description">
+                    {{ product.description }}
+                </p>
+
+                <div class="zyara-product-details">
+
+                    {% if product.fabric %}
+                        <span>
+                            <strong>Fabric:</strong> {{ product.fabric }}
+                        </span>
+                    {% endif %}
+
+                    {% if product.color %}
+                        <span>
+                            <strong>Color:</strong> {{ product.color }}
+                        </span>
+                    {% endif %}
+
+                </div>
+
+                <div class="zyara-price-section">
+
+                    {% if product.discount_price %}
+
+                        <span class="zyara-original-price">
+                            ₹{{ product.price }}
+                        </span>
+
+                        <span class="zyara-offer-price">
+                            ₹{{ product.discount_price }}
+                        </span>
+
+                    {% else %}
+
+                        <span class="zyara-offer-price">
+                            ₹{{ product.price }}
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+                <a href="{% url 'product_detail' product.id %}"
+                   class="zyara-cart-button"
+                   style="display:block; text-align:center; text-decoration:none;">
+                    VIEW DETAILS
+                </a>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+            <p class="zyara-empty-message">
+                No products match your search or filters.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,56 @@
+
+{% extends "base.html" %}
+
+{% block title %}Login | Zyara Boutique{% endblock %}
+
+{% block content %}
+
+<section class="zyara-cart-page">
+
+    <div class="cart-heading">
+        <span>WELCOME BACK</span>
+        <h1>Customer Login</h1>
+        <p>Sign in to continue your shopping journey.</p>
+    </div>
+
+    <div class="luxury-order-summary auth-card">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <input type="hidden"
+                   name="next"
+                   value="{{ next_url|default:'' }}">
+
+            {% for field in form %}
+                <label>{{ field.label }}</label>
+                {{ field }}
+
+                {% for error in field.errors %}
+                    <p class="auth-error">{{ error }}</p>
+                {% endfor %}
+            {% endfor %}
+
+            {% if form.non_field_errors %}
+                {% for error in form.non_field_errors %}
+                    <p class="auth-error">{{ error }}</p>
+                {% endfor %}
+            {% endif %}
+
+            <button type="submit" class="luxury-checkout-button">
+                LOGIN
+            </button>
+        </form>
+
+        <p class="auth-switch">
+            New to Zyara?
+            <a href="{% url 'accounts:register' %}{% if next_url %}?next={{ next_url|urlencode }}{% endif %}">
+                Create an account
+            </a>
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}

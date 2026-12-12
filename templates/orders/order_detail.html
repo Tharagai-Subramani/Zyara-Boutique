@@ -1,0 +1,220 @@
+
+{% extends "base.html" %}
+
+{% block title %}Order Tracking | Zyara Boutique{% endblock %}
+
+{% block content %}
+
+<section class="zyara-tracking-page">
+
+    <div class="zyara-tracking-heading">
+        <span>YOUR ORDER DETAILS</span>
+        <h1>Track Your Order</h1>
+        <p>Order Number: <strong>{{ order.order_number }}</strong></p>
+        <div class="zyara-tracking-heading-line"></div>
+    </div>
+
+    <div class="zyara-tracking-container">
+
+        <!-- ORDER TRACKING -->
+
+        <div class="zyara-tracking-card">
+
+            <div class="zyara-tracking-card-heading">
+                <div>
+                    <span>DELIVERY JOURNEY</span>
+                    <h2>Shipping Progress</h2>
+                </div>
+
+                <span class="zyara-tracking-date">
+                    {{ order.created_at|date:"d M Y" }}
+                </span>
+            </div>
+
+            {% if order.status == "cancelled" %}
+
+                <div class="zyara-tracking-cancelled">
+                    <div>×</div>
+                    <h3>Order Cancelled</h3>
+                    <p>This order has been cancelled.</p>
+                </div>
+
+            {% else %}
+
+                <div class="zyara-tracking">
+
+                    <div class="zyara-tracking-progress">
+                        <div class="zyara-tracking-progress-fill
+                            {% if order.status == 'placed' %}progress-placed
+                            {% elif order.status == 'processing' %}progress-processing
+                            {% elif order.status == 'shipped' %}progress-shipped
+                            {% elif order.status == 'delivered' %}progress-delivered
+                            {% endif %}">
+                        </div>
+                    </div>
+
+                    <div class="zyara-tracking-steps">
+
+                        <div class="zyara-tracking-step
+                            {% if order.status == 'placed' %}current
+                            {% else %}completed{% endif %}">
+                            <span>
+                                {% if order.status == 'placed' %}1{% else %}✓{% endif %}
+                            </span>
+                            <p>Ordered</p>
+                        </div>
+
+                        <div class="zyara-tracking-step
+                            {% if order.status == 'processing' %}current
+                            {% elif order.status == 'shipped' or order.status == 'delivered' %}completed{% endif %}">
+                            <span>
+                                {% if order.status == 'shipped' or order.status == 'delivered' %}✓{% else %}2{% endif %}
+                            </span>
+                            <p>Processing</p>
+                        </div>
+
+                        <div class="zyara-tracking-step
+                            {% if order.status == 'shipped' %}current
+                            {% elif order.status == 'delivered' %}completed{% endif %}">
+                            <span>
+                                {% if order.status == 'delivered' %}✓{% else %}3{% endif %}
+                            </span>
+                            <p>Shipped</p>
+                        </div>
+
+                        <div class="zyara-tracking-step
+                            {% if order.status == 'delivered' %}current{% endif %}">
+                            <span>4</span>
+                            <p>Delivered</p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="zyara-tracking-message">
+                    {% if order.status == 'placed' %}
+                        Your order has been placed successfully!
+                    {% elif order.status == 'processing' %}
+                        Your order is being prepared with care.
+                    {% elif order.status == 'shipped' %}
+                        Great news! Your order is on its way.
+                    {% elif order.status == 'delivered' %}
+                        Your order has been delivered. Enjoy your purchase!
+                    {% endif %}
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- PRODUCTS ORDERED -->
+
+        <div class="zyara-tracking-card">
+
+            <div class="zyara-tracking-section-heading">
+                <span>YOUR SELECTION</span>
+                <h2>Products Ordered</h2>
+            </div>
+
+            {% for item in order.items.all %}
+
+                <div class="zyara-tracking-product">
+
+                    <div class="zyara-tracking-product-info">
+                        <h3>{{ item.product_name }}</h3>
+
+                        {% if item.selected_size %}
+                            <p>Size: {{ item.selected_size }}</p>
+                        {% endif %}
+
+                        <p>Quantity: {{ item.quantity }}</p>
+                    </div>
+
+                    <div class="zyara-tracking-product-price">
+                        <strong>₹{{ item.price }}</strong>
+                        <span>× {{ item.quantity }}</span>
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+            <div class="zyara-tracking-total">
+                <span>Total Amount</span>
+                <strong>₹{{ order.total_amount }}</strong>
+            </div>
+
+        </div>
+
+        <!-- DELIVERY INFORMATION -->
+
+        <div class="zyara-tracking-card">
+
+            <div class="zyara-tracking-section-heading">
+                <span>DELIVERY DESTINATION</span>
+                <h2>Delivery Information</h2>
+            </div>
+
+            <div class="zyara-delivery-details">
+
+                <div>
+                    <span>FULL NAME</span>
+                    <strong>{{ order.customer_name }}</strong>
+                </div>
+
+                <div>
+                    <span>PHONE NUMBER</span>
+                    <strong>{{ order.phone }}</strong>
+                </div>
+
+                <div>
+                    <span>EMAIL ADDRESS</span>
+                    <strong>{{ order.email }}</strong>
+                </div>
+
+                <div class="zyara-delivery-address">
+                    <span>DELIVERY ADDRESS</span>
+                    <strong>
+                        {{ order.address }}<br>
+                        {{ order.city }}, {{ order.state }} - {{ order.pincode }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>PAYMENT METHOD</span>
+                    <strong>Cash on Delivery</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        {% if order.status == "placed" or order.status == "processing" %}
+
+    <div class="zyara-cancel-order">
+        <form method="POST"
+              action="{% url 'orders:cancel_order' order.order_number %}"
+              onsubmit="return confirm('Are you sure you want to cancel this order?');">
+
+            {% csrf_token %}
+
+            <button type="submit">
+                CANCEL THIS ORDER
+            </button>
+
+        </form>
+    </div>
+
+{% endif %}
+
+<div class="zyara-tracking-back">
+    <a href="{% url 'orders:my_orders' %}">
+        <span>←</span> BACK TO MY ORDERS
+    </a>
+</div>
+    </div>
+
+</section>
+
+{% endblock %}

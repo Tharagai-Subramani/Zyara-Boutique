@@ -1,0 +1,95 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Orders | Zyara Boutique{% endblock %}
+
+{% block content %}
+
+<section class="zyara-my-orders">
+
+    <div class="zyara-orders-heading">
+        <span class="zyara-orders-eyebrow">YOUR SHOPPING JOURNEY</span>
+        <h1>My Orders</h1>
+        <p>Every purchase, beautifully kept in one place.</p>
+        <div class="zyara-orders-heading-line"></div>
+    </div>
+
+    {% if orders %}
+
+        <div class="zyara-orders-count">
+            <span>YOUR ORDER HISTORY</span>
+            <span>{{ orders|length }} ORDER{{ orders|length|pluralize }}</span>
+        </div>
+
+        <div class="zyara-orders-list">
+
+            {% for order in orders %}
+
+                <article class="zyara-order-card">
+
+                    <div class="zyara-order-card-top">
+
+                        <div class="zyara-order-number">
+                            <span>ORDER NUMBER</span>
+                            <h3>{{ order.order_number }}</h3>
+                        </div>
+
+                        <div class="zyara-order-status">
+                            <span>ORDER STATUS</span>
+                            <p>{{ order.get_status_display }}</p>
+                        </div>
+
+                    </div>
+
+                    <div class="zyara-order-divider"></div>
+
+                    <div class="zyara-order-information">
+
+                        <div class="zyara-order-info-item">
+                            <span>ORDER DATE</span>
+                            <strong>{{ order.created_at|date:"d M Y" }}</strong>
+                        </div>
+
+                        <div class="zyara-order-info-item">
+                            <span>TOTAL AMOUNT</span>
+                            <strong class="zyara-order-price">₹{{ order.total_amount }}</strong>
+                        </div>
+
+                        <div class="zyara-order-info-item">
+                            <span>PAYMENT METHOD</span>
+                            <strong>{{ order.get_payment_method_display }}</strong>
+                        </div>
+
+                    </div>
+
+                    <div class="zyara-order-card-bottom">
+                        <span>Thank you for choosing Zyara Boutique.</span>
+
+                        <a href="{% url 'orders:order_detail' order.order_number %}"
+                           class="zyara-order-details-button">
+                            VIEW ORDER DETAILS
+                            <span>→</span>
+                        </a>
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="zyara-orders-empty">
+            <div class="zyara-orders-empty-icon">♡</div>
+            <span>YOUR COLLECTION STARTS HERE</span>
+            <h2>No Orders Yet</h2>
+            <p>You haven't placed an order yet. Discover something beautiful from our collections.</p>
+            <a href="/catalog/">EXPLORE COLLECTIONS <span>→</span></a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

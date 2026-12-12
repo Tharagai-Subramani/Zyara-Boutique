@@ -1,0 +1,345 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} | Zyara Boutique{% endblock %}
+
+{% block content %}
+
+<section class="product-detail-section">
+
+    <div class="product-detail-container">
+<!-- Product Image -->
+<div class="product-detail-image">
+
+    {% if product.image %}
+        <img
+            src="{{ product.image.url }}"
+            alt="{{ product.name }}"
+        >
+    {% else %}
+        <div class="product-no-image">
+            Image Not Available
+        </div>
+    {% endif %}
+
+</div>
+
+        <!-- Product Information -->
+        <div class="product-detail-info">
+
+            <p class="product-detail-brand">ZYARA BOUTIQUE</p>
+
+            <h1>{{ product.name }}</h1>
+
+            <!-- Rating Summary -->
+            <div class="product-rating-summary">
+                <span class="rating-stars">★</span>
+                <strong>{{ average_rating|floatformat:1 }}</strong>
+                <span>({{ review_count }} customer reviews)</span>
+            </div>
+
+            <div class="product-detail-price">
+                {% if product.discount_price %}
+                    <span class="detail-current-price">
+                        ₹{{ product.discount_price }}
+                    </span>
+                    <span class="detail-original-price">
+                        ₹{{ product.price }}
+                    </span>
+                {% else %}
+                    <span class="detail-current-price">
+                        ₹{{ product.price }}
+                    </span>
+                {% endif %}
+            </div>
+
+            <p class="product-detail-description">
+                {{ product.description }}
+            </p>
+
+            <div class="product-detail-specs">
+
+                {% if product.fabric %}
+                    <p><strong>Fabric:</strong> {{ product.fabric }}</p>
+                {% endif %}
+
+                {% if product.color %}
+                    <p><strong>Color:</strong> {{ product.color }}</p>
+                {% endif %}
+
+                {% if product.specifications %}
+                    <p><strong>Specifications:</strong></p>
+                    <p>{{ product.specifications|linebreaksbr }}</p>
+                {% endif %}
+
+                <p>
+                    <strong>Availability:</strong>
+                    {% if product.stock > 0 %}
+                        <span class="detail-in-stock">In Stock</span>
+                    {% else %}
+                        <span class="detail-out-stock">Out of Stock</span>
+                    {% endif %}
+                </p>
+
+            </div>
+
+            {% if product.stock > 0 %}
+
+                <!-- Add to Cart Form -->
+                <form method="POST"
+                      action="{% url 'cart:add' product.id %}"
+                      class="product-detail-form">
+
+                    {% csrf_token %}
+
+                    {% if available_sizes %}
+                        <div class="detail-size-section">
+                            <label>Select Size</label>
+
+                            <div class="detail-size-options">
+                                {% for size in available_sizes %}
+                                    <label class="detail-size-option">
+                                        <input
+                                            type="radio"
+                                            name="selected_size"
+                                            value="{{ size }}"
+                                            required
+                                        >
+                                        <span>{{ size }}</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <div class="detail-quantity-section">
+                        <label for="quantity">Quantity</label>
+
+                        <input
+                            type="number"
+                            id="quantity"
+                            name="quantity"
+                            value="1"
+                            min="1"
+                            max="{{ product.stock }}"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="detail-add-cart">
+                        Add to Cart
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <button class="detail-add-cart" disabled>
+                    Currently Out of Stock
+                </button>
+
+            {% endif %}
+
+            <!-- Wishlist Form -->
+            <form method="POST"
+                  action="{% url 'wishlist:add' product.id %}"
+                  class="detail-wishlist-form">
+
+                {% csrf_token %}
+
+                <button type="submit" class="detail-wishlist-button">
+                    {% if product.id in wishlist_product_ids %}
+                        ♥ Remove from Wishlist
+                    {% else %}
+                        ♡ Add to Wishlist
+                    {% endif %}
+                </button>
+
+            </form>
+
+            <a href="javascript:history.back()" class="detail-back-link">
+                ← Continue Shopping
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- CUSTOMER REVIEWS SECTION -->
+<section class="zyara-reviews-section">
+
+    <div class="zyara-reviews-container">
+
+        <div class="zyara-reviews-heading">
+            <span>THE ZYARA EXPERIENCE</span>
+            <h2>Customer Reviews</h2>
+            <p>Discover what our customers think about this collection.</p>
+        </div>
+
+        <!-- Rating Overview -->
+        <div class="zyara-rating-overview">
+
+            <div class="zyara-rating-number">
+                <h3>{{ average_rating|floatformat:1 }}</h3>
+                <div class="zyara-rating-stars">★★★★★</div>
+                <p>{{ review_count }} verified customer review{{ review_count|pluralize }}</p>
+            </div>
+
+        </div>
+
+        <!-- Review Form -->
+        {% if user.is_authenticated %}
+
+            {% if can_review %}
+
+                <div class="zyara-review-form-card">
+
+                    {% if user_review %}
+                        <h3>Update Your Review</h3>
+                        <p>You have already reviewed this product.</p>
+                    {% else %}
+                        <h3>Share Your Experience</h3>
+                        <p>Your feedback helps other customers.</p>
+                    {% endif %}
+
+                    <form method="POST"
+                          action="{% url 'reviews:submit_review' product.id %}">
+
+                        {% csrf_token %}
+
+                        <div class="review-form-group">
+                            <label>Your Rating</label>
+
+                            <select name="rating" required>
+                                <option value="">Select rating</option>
+                                <option value="5" {% if user_review.rating == 5 %}selected{% endif %}>★★★★★ - Excellent</option>
+                                <option value="4" {% if user_review.rating == 4 %}selected{% endif %}>★★★★ - Very Good</option>
+                                <option value="3" {% if user_review.rating == 3 %}selected{% endif %}>★★★ - Good</option>
+                                <option value="2" {% if user_review.rating == 2 %}selected{% endif %}>★★ - Fair</option>
+                                <option value="1" {% if user_review.rating == 1 %}selected{% endif %}>★ - Poor</option>
+                            </select>
+                        </div>
+
+                        <div class="review-form-group">
+                            <label>Review Title</label>
+                            <input
+                                type="text"
+                                name="title"
+                                maxlength="150"
+                                placeholder="Give your review a title"
+                                value="{{ user_review.title|default:'' }}"
+                                required
+                            >
+                        </div>
+
+                        <div class="review-form-group">
+                            <label>Your Review</label>
+                            <textarea
+                                name="comment"
+                                rows="5"
+                                placeholder="Tell us about your experience..."
+                                required
+                            >{{ user_review.comment|default:'' }}</textarea>
+                        </div>
+
+                        <button type="submit" class="zyara-review-submit">
+                            {% if user_review %}
+                                Update Review
+                            {% else %}
+                                Submit Review
+                            {% endif %}
+                        </button>
+
+                    </form>
+
+                    {% if user_review %}
+                        <form method="POST"
+                              action="{% url 'reviews:delete_review' user_review.id %}"
+                              class="zyara-delete-review-form"
+                              onsubmit="return confirm('Are you sure you want to delete your review?');">
+
+                            {% csrf_token %}
+
+                            <button type="submit" class="zyara-delete-review">
+                                Delete My Review
+                            </button>
+
+                        </form>
+                    {% endif %}
+
+                </div>
+
+            {% else %}
+
+                <p class="zyara-review-notice">
+                    You can share a review after your order has been delivered.
+                </p>
+
+            {% endif %}
+
+        {% else %}
+
+            <p class="zyara-review-notice">
+                Please <a href="{% url 'accounts:login' %}">log in</a> to review this product after purchase and delivery.
+            </p>
+
+        {% endif %}
+
+
+        <!-- Existing Customer Reviews -->
+        <div class="zyara-review-list">
+
+            {% for review in reviews %}
+
+                <article class="zyara-review-card">
+
+                    <div class="zyara-review-card-top">
+
+                        <div>
+                            <h4>{{ review.title }}</h4>
+                            <p class="zyara-review-author">
+                                {{ review.user.username }}
+                            </p>
+                        </div>
+
+                        <div class="zyara-review-card-rating">
+                            {{ review.rating }} / 5
+                            <span>★</span>
+                        </div>
+
+                    </div>
+
+                    <p class="zyara-review-comment">
+                        {{ review.comment|linebreaksbr }}
+                    </p>
+
+                    <div class="zyara-review-date">
+                        {{ review.created_at|date:"d M Y" }}
+
+                        {% if review.updated_at > review.created_at %}
+                            <span> · Edited</span>
+                        {% endif %}
+                    </div>
+
+                </article>
+
+            {% empty %}
+
+                <div class="zyara-no-reviews">
+                    <span>☆</span>
+                    <h3>No Reviews Yet</h3>
+                    <p>Be the first customer to share your experience.</p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

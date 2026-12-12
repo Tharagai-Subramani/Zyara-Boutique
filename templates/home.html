@@ -1,0 +1,91 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Home | Zyara Boutique{% endblock %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+<section class="hero">
+    <div class="hero-content">
+        <p class="hero-label">YOUR STYLE, YOUR STORY</p>
+
+        <h1>Style That Speaks<br> Your Elegance</h1>
+
+        <p>
+            Discover beautiful collections for women, men and kids.
+            From everyday comfort to special occasions, find styles
+            that make every moment special.
+        </p>
+
+        <a href="/catalog/women/" class="shop-button">
+            Shop Collection
+        </a>
+    </div>
+</section>
+
+
+<!-- SHOP BY COLLECTION -->
+<section class="section">
+    <div class="section-heading">
+        <p class="section-label">EXPLORE OUR WORLD</p>
+        <h2>Shop By Collection</h2>
+        <p>
+            Explore thoughtfully selected styles for every generation
+            and every occasion.
+        </p>
+    </div>
+
+    <div class="collection-grid">
+
+        <a href="/catalog/women/" class="collection-card women">
+            <div>
+                <h3>Women</h3>
+                <p>Elegance in every detail</p>
+                <span>Explore Collection →</span>
+            </div>
+        </a>
+
+        <a href="/catalog/men/" class="collection-card men">
+            <div>
+                <h3>Men</h3>
+                <p>Style made timeless</p>
+                <span>Explore Collection →</span>
+            </div>
+        </a>
+
+        <a href="/catalog/kids/" class="collection-card kids">
+            <div>
+                <h3>Kids</h3>
+                <p>Little styles, big smiles</p>
+                <span>Explore Collection →</span>
+            </div>
+        </a>
+
+    </div>
+</section>
+
+
+<!-- ABOUT PREVIEW -->
+<section class="section about-preview">
+
+    <p class="section-label">WELCOME TO ZYARA</p>
+
+    <h2>Fashion That Feels Like You</h2>
+
+    <p>
+        At Zyara Boutique, we bring traditional charm and modern
+        fashion together. Discover elegant sarees, stylish outfits
+        and comfortable everyday collections for women, men and kids.
+        Whether it is a celebration, a casual outing or your everyday
+        style, find something that feels uniquely yours.
+    </p>
+
+    <a href="/about/" class="text-link">
+        Discover Our Story →
+    </a>
+
+</section>
+
+{% endblock %}

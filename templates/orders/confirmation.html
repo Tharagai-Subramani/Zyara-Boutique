@@ -1,0 +1,117 @@
+
+{% extends "base.html" %}
+
+{% block title %}Order Confirmed | Zyara Boutique{% endblock %}
+
+{% block content %}
+
+<section class="zyara-confirmation-page">
+
+    <div class="zyara-confirmation-card">
+
+        <!-- SUCCESS HEADER -->
+        <div class="confirmation-success-icon">
+            ✓
+        </div>
+
+        <span class="confirmation-eyebrow">
+            THANK YOU FOR SHOPPING WITH US
+        </span>
+
+        <h1>Your Order Is Confirmed!</h1>
+
+        <p class="confirmation-description">
+            Your order has been successfully placed.
+            We're delighted to be part of your style journey.
+        </p>
+
+        <!-- ORDER NUMBER -->
+        <div class="confirmation-order-number">
+            <span>ORDER NUMBER</span>
+            <strong>{{ order.order_number }}</strong>
+        </div>
+
+        <!-- ORDER DETAILS -->
+        <div class="confirmation-details">
+
+            <div class="confirmation-detail-row">
+                <span>Order Total</span>
+                <strong>₹{{ order.total_amount }}</strong>
+            </div>
+
+            <div class="confirmation-detail-row">
+                <span>Payment Method</span>
+                <strong>Cash on Delivery</strong>
+            </div>
+
+            <div class="confirmation-detail-row">
+                <span>Order Date</span>
+                <strong>{{ order.created_at|date:"d M Y" }}</strong>
+            </div>
+
+        </div>
+
+        <!-- DELIVERY ADDRESS -->
+        <div class="confirmation-address">
+
+            <h3>Delivery Address</h3>
+
+            <p>{{ order.customer_name }}</p>
+
+            <p>
+                {{ order.address }},
+                {{ order.city }},
+                {{ order.state }} - {{ order.pincode }}
+            </p>
+
+            <p>Mobile: {{ order.phone }}</p>
+
+        </div>
+
+        <!-- ORDERED PRODUCTS -->
+        <div class="confirmation-products">
+
+            <h3>Order Summary</h3>
+
+            {% for item in order.items.all %}
+
+                <div class="confirmation-product-row">
+
+                    <div>
+                        <strong>{{ item.product_name }}</strong>
+
+                        <p>
+                            Quantity: {{ item.quantity }}
+
+                            {% if item.selected_size %}
+                                · Size: {{ item.selected_size }}
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <strong>
+                        ₹{% widthratio item.price 1 item.quantity %}
+                    </strong>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- FOOTER MESSAGE -->
+        <div class="confirmation-thankyou">
+            <span>✦</span>
+            Style That Speaks Your Elegance
+            <span>✦</span>
+        </div>
+
+        <a href="/catalog/" class="confirmation-shop-button">
+            CONTINUE SHOPPING <span>→</span>
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

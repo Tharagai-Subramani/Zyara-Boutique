@@ -1,0 +1,149 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Wishlist | Zyara Boutique{% endblock %}
+
+{% block content %}
+
+<section class="products-section">
+
+    <div class="zyara-section-heading">
+        <h1>My Wishlist</h1>
+        <p>Your favourite styles, saved in one place.</p>
+    </div>
+
+    <div class="product-grid">
+
+        {% for item in wishlist_items %}
+
+        <div class="product-card">
+
+            <div class="zyara-product-image">
+
+                {% if item.product.image %}
+                    <img src="{{ item.product.image.url }}"
+                         alt="{{ item.product.name }}">
+                {% else %}
+                    <div class="zyara-no-image">
+                        Image Coming Soon
+                    </div>
+                {% endif %}
+
+            </div>
+
+            <div class="zyara-product-info">
+
+                <h3>{{ item.product.name }}</h3>
+
+                <p class="zyara-product-description">
+                    {{ item.product.description }}
+                </p>
+
+                <div class="zyara-price-section">
+                    {% if item.product.discount_price %}
+                        <span class="zyara-original-price">
+                            ₹{{ item.product.price }}
+                        </span>
+                        <span class="zyara-offer-price">
+                            ₹{{ item.product.discount_price }}
+                        </span>
+                    {% else %}
+                        <span class="zyara-offer-price">
+                            ₹{{ item.product.price }}
+                        </span>
+                    {% endif %}
+                </div>
+
+                <!-- ADD TO CART WITH SIZE AND QUANTITY -->
+                <form method="POST"
+                      action="{% url 'cart:add' item.product.id %}"
+                      class="wishlist-cart-form">
+
+                    {% csrf_token %}
+
+                    {% if item.available_sizes %}
+                        <div class="wishlist-size-field">
+                            <label for="size-{{ item.product.id }}">
+                                Select Size
+                            </label>
+
+                            <select
+                                id="size-{{ item.product.id }}"
+                                name="selected_size"
+                                required
+                            >
+                                <option value="">Choose your size</option>
+
+                                {% for size in item.available_sizes %}
+                                    <option value="{{ size }}">
+                                        {{ size }}
+                                    </option>
+                                {% endfor %}
+
+                            </select>
+                        </div>
+                    {% endif %}
+
+                    <div class="wishlist-quantity-field">
+                        <label for="quantity-{{ item.product.id }}">
+                            Quantity
+                        </label>
+
+                        <input
+                            type="number"
+                            id="quantity-{{ item.product.id }}"
+                            name="quantity"
+                            value="1"
+                            min="1"
+                            max="{{ item.product.stock }}"
+                            required
+                        >
+                    </div>
+
+                    {% if item.product.stock > 0 and item.product.is_available %}
+                        <button type="submit" class="zyara-cart-button">
+                            ADD TO CART
+                        </button>
+                    {% else %}
+                        <button type="button"
+                                class="zyara-cart-button"
+                                disabled>
+                            OUT OF STOCK
+                        </button>
+                    {% endif %}
+
+                </form>
+
+                <!-- REMOVE FROM WISHLIST -->
+                <form method="POST"
+                      action="{% url 'wishlist:remove' item.product.id %}">
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="wishlist-remove-button">
+                        REMOVE FROM WISHLIST
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="wishlist-empty">
+            <h2>Your wishlist is waiting</h2>
+            <p>Save the styles you love and find them here anytime.</p>
+
+            <a href="{% url 'home' %}" class="wishlist-shop-link">
+                Explore Collection
+            </a>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

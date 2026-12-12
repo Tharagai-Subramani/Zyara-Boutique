@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}My Account | Zyara Boutique{% endblock %}
+
+{% block content %}
+
+<section class="zyara-cart-page">
+
+    <div class="cart-heading">
+        <span>WELCOME TO ZYARA</span>
+        <h1>My Account</h1>
+        <p>Your personal shopping space.</p>
+    </div>
+
+    <div class="account-dashboard">
+
+        <div class="account-profile-card">
+            <div class="account-avatar">
+                {{ customer.username|first|upper }}
+            </div>
+
+            <h2>{{ customer.get_full_name|default:customer.username }}</h2>
+            <p>{{ customer.email }}</p>
+
+            <span>ZYARA CUSTOMER</span>
+        </div>
+
+        <div class="account-details-card">
+
+            <h2>Account Information</h2>
+
+            <div class="account-detail-row">
+                <span>Username</span>
+                <strong>{{ customer.username }}</strong>
+            </div>
+
+            <div class="account-detail-row">
+                <span>First Name</span>
+                <strong>{{ customer.first_name|default:"Not provided" }}</strong>
+            </div>
+
+            <div class="account-detail-row">
+                <span>Last Name</span>
+                <strong>{{ customer.last_name|default:"Not provided" }}</strong>
+            </div>
+
+            <div class="account-detail-row">
+                <span>Email Address</span>
+                <strong>{{ customer.email|default:"Not provided" }}</strong>
+            </div>
+
+            <div class="account-detail-row">
+                <span>Member Since</span>
+                <strong>{{ customer.date_joined|date:"d M Y" }}</strong>
+            </div>
+
+            <div class="account-detail-row">
+                <span>Total Orders</span>
+                <strong>{{ total_orders }}</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="account-orders-section">
+
+        <h2>Recent Orders</h2>
+
+        {% for order in recent_orders %}
+
+            <div class="account-order-row">
+                <div>
+                    <strong>{{ order.order_number }}</strong>
+                    <p>{{ order.created_at|date:"d M Y" }}</p>
+                </div>
+
+                <div>
+                    <strong>₹{{ order.total_amount }}</strong>
+                    <p>{{ order.get_status_display }}</p>
+                </div>
+
+                <a href="{% url 'orders:order_detail' order.order_number %}">
+                    VIEW →
+                </a>
+            </div>
+
+        {% empty %}
+
+            <p class="account-no-orders">
+                You haven't placed any orders yet.
+            </p>
+
+        {% endfor %}
+
+        <a href="{% url 'orders:my_orders' %}"
+           class="order-view-button">
+            VIEW ALL ORDERS
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

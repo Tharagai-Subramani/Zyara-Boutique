@@ -1,0 +1,190 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Zyara Boutique{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=11">
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <a href="/" class="logo">ZYARA<span>.</span></a>
+
+    <nav class="nav-links">
+
+        <a href="/">Home</a>
+
+        <!-- WOMEN -->
+        <div class="dropdown">
+
+            <a href="{% url 'catalog:department_products' 'women' %}">
+                Women ▾
+            </a>
+
+            <div class="dropdown-content">
+
+                <a href="{% url 'catalog:department_products' 'women' %}">
+                    All Women
+                </a>
+
+                {% for category in women_categories %}
+                    <a href="{% url 'catalog:category_products' category.slug %}">
+                        {{ category.name }}
+                    </a>
+                {% endfor %}
+
+            </div>
+        </div>
+
+        <!-- MEN -->
+        <div class="dropdown">
+
+            <a href="{% url 'catalog:department_products' 'men' %}">
+                Men ▾
+            </a>
+
+            <div class="dropdown-content">
+
+                <a href="{% url 'catalog:department_products' 'men' %}">
+                    All Men
+                </a>
+
+                {% for category in men_categories %}
+                    <a href="{% url 'catalog:category_products' category.slug %}">
+                        {{ category.name }}
+                    </a>
+                {% endfor %}
+
+            </div>
+        </div>
+
+        <!-- KIDS -->
+        <div class="dropdown">
+
+            <a href="{% url 'catalog:department_products' 'kids' %}">
+                Kids ▾
+            </a>
+
+            <div class="dropdown-content">
+
+                <a href="{% url 'catalog:department_products' 'kids' %}">
+                    All Kids
+                </a>
+
+                {% for category in kids_categories %}
+                    <a href="{% url 'catalog:category_products' category.slug %}">
+                        {{ category.name }}
+                    </a>
+                {% endfor %}
+
+            </div>
+        </div>
+
+        <a href="/about/">About</a>
+        <a href="/contact/">Contact</a>
+
+    </nav>
+
+    <div class="nav-actions">
+
+        <a href="/wishlist/">♡</a>
+        <a href="/cart/">Bag</a>
+
+        {% if user.is_authenticated %}
+
+            <a href="{% url 'accounts:my_account' %}">
+                My Account
+            </a>
+
+            <a href="{% url 'orders:my_orders' %}">
+                My Orders
+            </a>
+
+            <form method="POST" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+
+                <button type="submit" class="logout-button">
+                    <span>LOG OUT</span>
+                    <span class="logout-arrow">↗</span>
+                </button>
+            </form>
+
+        {% else %}
+
+            <a href="{% url 'accounts:login' %}">
+                Login
+            </a>
+
+            <a href="{% url 'accounts:register' %}">
+                Register
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</header>
+<main>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p class="django-message">
+                {{ message }}
+            </p>
+        {% endfor %}
+    {% endif %}
+
+    {% block content %}
+    {% endblock %}
+
+    {% if request.path != '/' %}
+        <div class="page-back">
+            <a href="/" onclick="if (document.referrer && new URL(document.referrer).origin === window.location.origin) { history.back(); return false; }">
+                ← GO BACK
+            </a>
+        </div>
+    {% endif %}
+
+</main>
+
+<footer class="footer">
+
+    <h2>ZYARA BOUTIQUE</h2>
+
+    <p>Style That Speaks Your Elegance</p>
+
+    <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/about/">About Us</a>
+        <a href="/contact/">Contact Us</a>
+        <a href="/catalog/women/">Women</a>
+        <a href="/catalog/men/">Men</a>
+        <a href="/catalog/kids/">Kids</a>
+    </div>
+
+    <p>© 2026 Zyara Boutique. All rights reserved.</p>
+
+</footer>
+
+<script src="{% static 'js/script.js' %}"></script>
+<script>
+    const menuToggle = document.getElementById("menuToggle");
+    const navbar = document.querySelector(".navbar");
+
+    menuToggle.addEventListener("click", function () {
+        const isOpen = navbar.classList.toggle("mobile-menu-open");
+
+        menuToggle.setAttribute("aria-expanded", isOpen);
+        menuToggle.textContent = isOpen ? "✕" : "☰";
+    });
+</script>
+
+</body>
+</html>
