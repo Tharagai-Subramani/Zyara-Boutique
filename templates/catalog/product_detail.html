@@ -1,5 +1,6 @@
 
 {% extends "base.html" %}
+{% load image_tags %}
 
 {% block title %}{{ product.name }} | Zyara Boutique{% endblock %}
 
@@ -8,21 +9,22 @@
 <section class="product-detail-section">
 
     <div class="product-detail-container">
-<!-- Product Image -->
-<div class="product-detail-image">
 
-    {% if product.image %}
-        <img
-            src="{{ product.image.url }}"
-            alt="{{ product.name }}"
-        >
-    {% else %}
-        <div class="product-no-image">
-            Image Not Available
+        <!-- Product Image -->
+        <div class="product-detail-image">
+
+            {% if product.image %}
+                <img
+                    src="{{ product.image|image_url }}"
+                    alt="{{ product.name }}"
+                >
+            {% else %}
+                <div class="product-no-image">
+                    Image Not Available
+                </div>
+            {% endif %}
+
         </div>
-    {% endif %}
-
-</div>
 
         <!-- Product Information -->
         <div class="product-detail-info">

@@ -23,14 +23,17 @@ load_dotenv(BASE_DIR / ".env")
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-=m93q6kncz@!bkrz0g3!3#09pq%9tx-71pn@y80s34i3!yw-ux'
+SECRET_KEY = os.getenv("SECRET_KEY")
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = []
-
-
+DEBUG = os.getenv("DEBUG", "False").lower() == "true"
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+    ".vercel.app",
+]
+CSRF_TRUSTED_ORIGINS = [
+    "https://*.vercel.app",
+]
 # Application definition
 
 INSTALLED_APPS = [
@@ -50,7 +53,6 @@ INSTALLED_APPS = [
     'orders',
     'reviews',
     'contact',
-    'virtual_studio',
 ]
 
 MIDDLEWARE = [
@@ -86,15 +88,17 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
-
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.mysql",
-        "NAME": "zyara_boutique",
-        "USER": "root",
-        "PASSWORD": "thara26$",
-        "HOST": "127.0.0.1",
-        "PORT": "3306",
+        "NAME": os.getenv("DB_NAME", "zyara_boutique"),
+        "USER": os.getenv("DB_USER"),
+        "PASSWORD": os.getenv("DB_PASSWORD"),
+        "HOST": os.getenv("DB_HOST", "127.0.0.1"),
+        "PORT": os.getenv("DB_PORT", "3306"),
+        "OPTIONS": {
+            "ssl": {"ssl": {}}
+        } if os.getenv("DB_SSL", "False").lower() == "true" else {},
     }
 }
 
@@ -137,6 +141,7 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 
 # Email
@@ -149,6 +154,12 @@ MAILERS = {
 }
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+# ImageKit CDN
+IMAGEKIT_URL_ENDPOINT = os.getenv(
+    "IMAGEKIT_URL_ENDPOINT",
+    ""
+)
 # ZYARA BOUTIQUE EMAIL CONFIGURATION
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"

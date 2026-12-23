@@ -1,5 +1,6 @@
 
 {% extends "base.html" %}
+{% load image_tags %}
 
 {% block title %}Shopping Bag | Zyara Boutique{% endblock %}
 
@@ -32,7 +33,7 @@
                 <div class="luxury-cart-product">
 
                     {% if item.product.image %}
-                    <img src="{{ item.product.image.url }}"
+                    <img src="{{ item.product.image|image_url }}"
                          alt="{{ item.product.name }}">
                     {% else %}
                     <div class="cart-image-placeholder">ZYARA</div>

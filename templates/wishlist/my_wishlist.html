@@ -1,5 +1,6 @@
 
 {% extends "base.html" %}
+{% load image_tags %}
 
 {% block title %}My Wishlist | Zyara Boutique{% endblock %}
 
@@ -21,7 +22,7 @@
             <div class="zyara-product-image">
 
                 {% if item.product.image %}
-                    <img src="{{ item.product.image.url }}"
+                    <img src="{{ item.product.image|image_url }}"
                          alt="{{ item.product.name }}">
                 {% else %}
                     <div class="zyara-no-image">

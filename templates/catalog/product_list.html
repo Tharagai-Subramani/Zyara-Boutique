@@ -1,4 +1,6 @@
+
 {% extends "base.html" %}
+{% load image_tags %}
 
 {% block title %}
     {% if category %}
@@ -212,7 +214,7 @@
 
                     {% if product.image %}
 
-                        <img src="{{ product.image.url }}"
+                        <img src="{{ product.image|image_url }}"
                              alt="{{ product.name }}">
 
                     {% else %}

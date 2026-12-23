@@ -12,7 +12,6 @@ urlpatterns = [
     path("accounts/", include("accounts.urls")),
     path("wishlist/", include("wishlist.urls")),
     path("reviews/", include("reviews.urls")),
-    path("virtual-studio/", include("virtual_studio.urls")),
 ]
 
 if settings.DEBUG:
